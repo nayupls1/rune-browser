@@ -2759,6 +2759,10 @@ try {
         !files().some((f) => f.startsWith("Unconfirmed")) && !files().includes("tool.exe") ? true : undefined,
       );
       await closePanel();
+      // Nothing's downloading or waiting any more, and the panel was looked at: the button goes away.
+      await page!.waitFor(`!document.querySelector("[data-downloads-button]")`, {
+        label: "the downloads button gone once everything was looked at",
+      });
 
       // A failed download says so, with Retry.
       await download("/download/missing.bin");
