@@ -1,5 +1,6 @@
 // Downloads, like Chromium's: the button in the sidebar's top row (a ring
-// while files download, a dot when one finished or failed), its panel with
+// while files download, a dot when one finished or failed; gone again once
+// there's nothing left to look at), its panel with
 // this run's downloads, and the Downloads page (Ctrl+J) that lists all of
 // them by day, searchable. Risky files wait there for Keep or Discard.
 import * as stylex from "@stylexjs/stylex";
@@ -19,13 +20,13 @@ import {
   act,
   clearDownloads,
   downloads,
+  downloadsButtonShown,
   openDownloadsPage,
   panelOpen,
   recentDownloads,
   runningDownloads,
   showPanel,
   unseen,
-  downloadsUi,
 } from "../lib/downloads";
 import { withKeys } from "../lib/shortcuts";
 import { colors, font, radius, space } from "../theme.stylex";
@@ -223,7 +224,8 @@ export function DownloadsPage() {
   );
 }
 
-/** The downloads button in the sidebar's top row: shown once something was downloaded in this run. */
+/** The downloads button in the sidebar's top row: shown while files download or wait for an OK, and for a while
+ * after one ended (until its panel is closed). */
 export function DownloadsButton() {
   const running = () => runningDownloads();
   const progress = () => {
@@ -238,7 +240,7 @@ export function DownloadsButton() {
   const spinning = () => busy() && progress() === null;
   const ring = 2 * Math.PI * 12;
   return (
-    <Show when={recentDownloads().length && downloadsUi()}>
+    <Show when={downloadsButtonShown()}>
       <button
         type="button"
         title={withKeys("Downloads", "open.downloads")}

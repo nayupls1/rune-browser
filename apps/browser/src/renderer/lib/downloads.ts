@@ -2,6 +2,8 @@
 // progress, and what's signalled without opening the page: a notice when one
 // finishes or fails, a dot on the downloads button until they're looked at,
 // and the downloads panel opening by itself when a risky file needs an OK.
+// The button goes away again once nothing's left to do: when its panel closes,
+// or a minute after the last download ended if nobody opened it.
 import { createSignal } from "solid-js";
 import { createStore, reconcile } from "solid-js/store";
 import { canRetry, needsDecision, type DownloadAction, type DownloadInfo } from "../../shared/downloads";
@@ -26,9 +28,29 @@ export { panelOpen, unseen };
 const [downloadsUi, setDownloadsUi] = createSignal(true);
 export { downloadsUi, setDownloadsUi };
 
+/** How long the downloads button stays after a download ended, if its panel isn't opened. */
+const LINGER_MS = 60_000;
+const [lingering, setLingering] = createSignal(false);
+let lingerTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Keeps the button up for a while, so a finished or failed download can still be looked at. */
+function linger() {
+  clearTimeout(lingerTimer);
+  setLingering(true);
+  lingerTimer = setTimeout(settle, LINGER_MS);
+}
+
+/** Done with what was downloaded: the button goes, unless something still runs or waits for an OK. */
+function settle() {
+  clearTimeout(lingerTimer);
+  setLingering(false);
+  setUnseen(0);
+}
+
 export function showPanel(open: boolean) {
   setPanelOpen(open);
   if (open) setUnseen(0);
+  else settle();
 }
 
 /** This run's downloads, and what's still running or waiting for an OK from before. */
@@ -36,6 +58,11 @@ export const recentDownloads = () =>
   downloads.filter((d) => d.startedAt >= startedAt || d.state === "progressing" || needsDecision(d));
 
 export const runningDownloads = () => downloads.filter((d) => d.state === "progressing" && !d.paused);
+
+/** Whether the downloads button shows: while files download (paused ones too) or wait for an OK, its panel is
+ * open, or a download just ended. */
+export const downloadsButtonShown = () =>
+  downloadsUi() && (panelOpen() || lingering() || downloads.some((d) => d.state === "progressing" || needsDecision(d)));
 
 const sortByStart = (list: DownloadInfo[]) => [...list].sort((a, b) => b.startedAt - a.startedAt);
 
@@ -68,6 +95,7 @@ function signal(before: DownloadInfo | undefined, d: DownloadInfo) {
   const failed = d.state === "interrupted" && before?.state !== "interrupted";
   if (!finished && !failed) return;
   if (onPage || panelOpen()) return;
+  linger();
   setUnseen((n) => n + 1);
   if (finished)
     toast({

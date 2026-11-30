@@ -494,9 +494,10 @@ tabs and Rune Browser's own window.
   name that doesn't overwrite anything (`report (1).pdf`), or wherever you pick when "Ask where to save each file" is on
   there. "Save link as…" and "Save image as…"
   in a page's context menu always ask.
-- **Progress:** a button appears in the sidebar's top row once something was downloaded, with a ring while files
-  download (the taskbar or dock icon shows it too). Its panel lists this run's downloads with their speed, size and
-  time left, and pauses, resumes or cancels them.
+- **Progress:** a button appears in the sidebar's top row while files download, with a ring (the taskbar or dock icon
+  shows it too). Its panel lists this run's downloads with their speed, size and time left, and pauses, resumes or
+  cancels them. Once nothing's downloading or waiting for an OK, the button goes away when its panel is closed, or a
+  minute after the last download ended if it isn't opened (the Downloads page still has them all).
 - **Finished and failed** downloads get a notice (with "Show in folder" or "Retry") and a dot on the button until
   they're looked at.
 - **Risky files:** programs, installers and scripts (`.exe`, `.msi`, `.dmg`, `.pkg`, `.deb`, `.AppImage`, `.sh`,
